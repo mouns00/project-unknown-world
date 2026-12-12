@@ -4,7 +4,7 @@ tout vient des courbes TESS SPOC / TESS-SPOC telechargees depuis MAST."""
 import sqlite3, sys, time, warnings, traceback, numpy as np, lightkurve as lk
 from astropy.timeseries import BoxLeastSquares
 warnings.filterwarnings("ignore")
-DB = "/home/claude/puw/research.db"
+import os; DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "research.db")
 RSUN_RE, G = 109.1, 2.959e-4  # G en AU^3/(Msun j^2)
 
 def lightcurve(tic):

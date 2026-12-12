@@ -1,0 +1,24 @@
+name: PUW recherche nocturne
+on:
+  schedule: [{cron: "0 0 * * *"}]   # 01h Paris chaque nuit
+  workflow_dispatch:
+permissions: {contents: write, issues: write}
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q lightkurve astroquery
+      - run: timeout 19000 python search.py 18500 || true
+      - run: python bilan.py > BILAN.txt
+      - name: Sauvegarde
+        run: |
+          git config user.name puw-bot; git config user.email puw@bot
+          git add research.db BILAN.txt ALERTES_pour_Claude.txt 2>/dev/null; git commit -m "nuit $(date +%F)" || true; git push
+      - name: Alerte (email GitHub) si nouveau candidat
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          git diff HEAD~1 --name-only | grep -q ALERTES && gh issue create -t "PUW : signal a verifier" -b "$(tail -5 ALERTES_pour_Claude.txt)" || true

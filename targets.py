@@ -5,7 +5,7 @@ en EXCLUANT toutes les TOI et tous les hotes de planetes connues."""
 import sqlite3, io, urllib.request, urllib.parse, pandas as pd
 from astroquery.mast import Catalogs
 
-DB = "/home/claude/puw/research.db"
+import os; DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "research.db")
 TAP = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=csv&query="
 
 def tap(q):
