@@ -13,13 +13,43 @@ def lightcurve(tic):
     df = r.table.to_pandas(); df["k"] = df["mission"]
     keep = df.sort_values("exptime").drop_duplicates("k").index  # 1 produit/secteur (plus court)
     lcs = r[list(keep)].download_all(quality_bitmask="hard")
-    out = []
+    out, raw = [], []
     for l in lcs:
         l = l.remove_nans().normalize()
+        raw.append(l.bin(time_bin_size=10 / 1440))
         l = l.flatten(window_length=int(0.75 / np.nanmedian(np.diff(l.time.value))) | 1)  # fenetre ~18 h
         out.append(l.bin(time_bin_size=10 / 1440))
     lc = lk.LightCurveCollection(out).stitch().remove_nans().remove_outliers(sigma_upper=3, sigma_lower=20)
-    return lc, len(keep)
+    rw = lk.LightCurveCollection(raw).stitch().remove_nans().remove_outliers(sigma=5)
+    return lc, rw, len(keep)
+
+def variable(tic, star, lc):
+    """Etoile variable ? Lomb-Scargle sur la courbe NON aplatie, puis verif. catalogues VSX + Gaia."""
+    from astropy.timeseries import LombScargle
+    t, f = lc.time.value, lc.flux.value
+    ls = LombScargle(t, f)
+    fr, pw = ls.autopower(minimum_frequency=1 / 13, maximum_frequency=24, samples_per_peak=5)
+    i = np.argmax(pw); P = 1 / fr[i]; fap = ls.false_alarm_probability(pw[i])
+    ph = (t / P) % 1; b = np.floor(ph * 50).astype(int)
+    prof = np.array([np.median(f[b == k]) for k in range(50) if (b == k).sum() > 3])
+    amp = np.percentile(prof, 97) - np.percentile(prof, 3)
+    noise = np.std(np.diff(f)) / np.sqrt(2) / np.sqrt(len(f) / 50)
+    flags = []
+    if fap > 1e-10 or pw[i] < 0.1: flags.append("signal faible")
+    if amp < 10 * noise or amp < 1e-3: flags.append("amplitude trop faible")
+    if any(abs(P - k * 13.7) < 0.3 for k in (0.5, 1)) or any(abs(P - k) < 0.02 for k in (0.5, 1, 2)): flags.append("alias TESS/jour")
+    if (star["contratio"] or 0) > 0.2: flags.append("contamination >20%")
+    known = ""
+    if not flags:
+        from astroquery.vizier import Vizier
+        import astropy.units as u; from astropy.coordinates import SkyCoord
+        co = SkyCoord(star["ra"], star["dec"], unit="deg")
+        v = Vizier(columns=["Name", "Type", "Period"]).query_region(co, radius=2 * u.arcmin, catalog="B/vsx/vsx")
+        if len(v): flags.append("variable connue a <2' (VSX): " + ", ".join(map(str, v[0]["Name"][:3])))
+        g = Vizier().query_region(co, radius=20 * u.arcsec, catalog="I/358/vclassre")
+        if len(g): known = "deja classee par Gaia DR3 (pas dans VSX)"
+    conf = "rejete" if flags else "nouvelle variable a verifier (non confirmee)"
+    return (tic, P, amp * 1e3, float(pw[i]), float(fap), "; ".join(flags), known, conf), not flags
 
 def depth_at(t, f, mask):
     return (1 - np.mean(f[mask])), np.std(f[mask]) / np.sqrt(max(mask.sum(), 1)) if mask.sum() > 1 else np.inf
@@ -98,9 +128,17 @@ def run(limit_s):
                 if not ok_m:
                     c.execute("update targets set status='skip_geante_ou_chaude' where tic=?", (tic,)); c.commit(); print(tic, "ignoree (geante/trop chaude)", flush=True); continue
                 s = c.execute("select * from targets where tic=?", (tic,)).fetchone()
-            lc, ns = lightcurve(tic)
+            lc, rw, ns = lightcurve(tic)
             if lc is None or len(lc) < 500:
                 c.execute("update targets set status='no_data',searched_at=datetime() where tic=?", (tic,)); c.commit(); continue
+            try:
+                vr, vok = variable(tic, s, rw)
+                c.execute("create table if not exists variables(tic int, period real, amp_ppt real, power real, fap real, flags text, gaia text, confidence text, created_at text default current_timestamp)")
+                c.execute("insert into variables(tic,period,amp_ppt,power,fap,flags,gaia,confidence) values(?,?,?,?,?,?,?,?)", vr)
+                if vok:
+                    with open(os.path.join(os.path.dirname(DB), "ALERTES_pour_Claude.txt"), "a") as fh:
+                        fh.write(f"Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC {tic} | P={vr[1]:.4f} j | amplitude={vr[2]:.1f} ppt | {vr[6]}\n")
+            except Exception as e: print(tic, "variable: erreur", e, flush=True)
             for it in (1, 2):  # 2 passes : masque le 1er signal puis cherche un 2e
                 row, intr, ok = analyse(tic, s, lc, it)
                 c.execute("insert into signals(tic,iter,period,t0,dur_h,depth_ppm,snr,sde,ntransits,odd_even_sigma,secondary_sigma,dur_ratio,rp_re,insol_earth,hz,rocky,flags,confidence,hypothesis) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", row)
