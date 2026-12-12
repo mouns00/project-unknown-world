@@ -1,23 +1,24 @@
 name: PUW recherche nocturne
 on:
-  schedule: [{cron: "0 0 * * *"}]   # 01h Paris chaque nuit
+  schedule: [{cron: "0 */6 * * *"}]   # 24h/24 : 4 runs de ~5h40 par jour
   workflow_dispatch:
+concurrency: {group: puw, cancel-in-progress: false}
 permissions: {contents: write, issues: write}
 jobs:
   search:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q lightkurve astroquery
-      - run: timeout 19000 python search.py 18500 || true
+      - run: timeout 20400 python search.py 20000 || true
       - run: python bilan.py > BILAN.txt
       - name: Sauvegarde
         run: |
           git config user.name puw-bot; git config user.email puw@bot
-          git add research.db BILAN.txt ALERTES_pour_Claude.txt 2>/dev/null; git commit -m "nuit $(date +%F)" || true; git push
+          git add research.db BILAN.txt ALERTES_pour_Claude.txt 2>/dev/null; git commit -m "run $(date +%F_%H%M)" || true; git pull --rebase -q; git push
       - name: Alerte (email GitHub) si nouveau candidat
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
