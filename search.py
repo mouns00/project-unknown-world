@@ -94,9 +94,9 @@ def run(limit_s):
                 v = lambda k: None if q[k] != q[k] else float(q[k])
                 c.execute("update targets set ra=?,dec=?,eclat=?,teff=?,rad=?,mass=?,dist=?,tmag=?,contratio=? where tic=?",
                           (v("ra"), v("dec"), v("eclat"), v("Teff"), v("rad"), v("mass"), v("d"), v("Tmag"), v("contratio"), tic))
-                ok_m = (v("Teff") or 9e9) < 4000 and (v("rad") or 9) < 0.8
+                ok_m = 2500 < (v("Teff") or 0) < 7500 and (v("rad") or 99) < 2.5  # toutes etoiles naines (planetes de tous types)
                 if not ok_m:
-                    c.execute("update targets set status='skip_pas_naine_M' where tic=?", (tic,)); c.commit(); continue
+                    c.execute("update targets set status='skip_geante_ou_chaude' where tic=?", (tic,)); c.commit(); continue
                 s = c.execute("select * from targets where tic=?", (tic,)).fetchone()
             lc, ns = lightcurve(tic)
             if lc is None or len(lc) < 500:
