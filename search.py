@@ -49,6 +49,17 @@ def variable(tic, star, lc):
         g = Vizier().query_region(co, radius=20 * u.arcsec, catalog="I/358/vclassre")
         if len(g): known = "deja classee par Gaia DR3 (pas dans VSX)"
     conf = "rejete" if flags else "nouvelle variable a verifier (non confirmee)"
+    if not flags:  # dossier pret a copier dans le formulaire VSX (envoi manuel par Mouns apres verif de Claude)
+        k = [kk for kk in range(50) if (b == kk).sum() > 3][int(np.argmin(prof))]
+        ep = P * (k + 0.5) / 50 + np.floor(t.min() / P) * P + 2457000
+        dm = 1.0857 * amp; tm = star["tmag"] or float("nan")
+        d = os.path.join(os.path.dirname(DB), "dossiers"); os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, f"VSX_TIC_{tic}.txt"), "w").write(
+            f"DOSSIER VSX (a verifier par Claude avant envoi)\nNom : TIC {tic}\nRA/Dec (J2000, deg) : {star['ra']:.6f} {star['dec']:.6f}\n"
+            f"Type : a classer (EA/EW/ROT/DSCT... selon la forme)\nPeriode : {P:.6f} j\nEpoque (min, BJD) : {ep:.4f}\n"
+            f"Magnitudes (bande TESS) : max {tm - dm / 2:.3f} / min {tm + dm / 2:.3f} (amplitude {dm:.3f} mag)\n"
+            f"Decouvreur : Mounir Ouali\nDonnees : TESS SPOC / TESS-SPOC (MAST), analyse Lomb-Scargle\n"
+            f"Catalogues verifies : VSX (rien a <2'), Gaia DR3 : {known or 'non classee'}\n")
     return (tic, P, amp * 1e3, float(pw[i]), float(fap), "; ".join(flags), known, conf), not flags
 
 def depth_at(t, f, mask):
