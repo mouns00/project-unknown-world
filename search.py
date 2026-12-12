@@ -96,7 +96,7 @@ def run(limit_s):
                           (v("ra"), v("dec"), v("eclat"), v("Teff"), v("rad"), v("mass"), v("d"), v("Tmag"), v("contratio"), tic))
                 ok_m = 2500 < (v("Teff") or 0) < 7500 and (v("rad") or 99) < 2.5  # toutes etoiles naines (planetes de tous types)
                 if not ok_m:
-                    c.execute("update targets set status='skip_geante_ou_chaude' where tic=?", (tic,)); c.commit(); continue
+                    c.execute("update targets set status='skip_geante_ou_chaude' where tic=?", (tic,)); c.commit(); print(tic, "ignoree (geante/trop chaude)", flush=True); continue
                 s = c.execute("select * from targets where tic=?", (tic,)).fetchone()
             lc, ns = lightcurve(tic)
             if lc is None or len(lc) < 500:
