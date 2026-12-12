@@ -18,7 +18,7 @@ jobs:
       - name: Sauvegarde
         run: |
           git config user.name puw-bot; git config user.email puw@bot
-          git add research.db BILAN.txt ALERTES_pour_Claude.txt 2>/dev/null; git commit -m "run $(date +%F_%H%M)" || true; git pull --rebase -q; git push
+          for f in research.db BILAN.txt ALERTES_pour_Claude.txt; do [ -f "$f" ] && git add "$f"; done; git commit -m "run $(date +%F_%H%M)" || true; git pull --rebase -q; git push
       - name: Alerte (email GitHub) si nouveau candidat
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
