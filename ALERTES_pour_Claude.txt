@@ -1,0 +1,8 @@
+Claude, verifie ce signal TESS (PROJECT UNKNOWN WORLD), non confirme : TIC 25134592 | P=0.9718 j | prof=108 ppm | SNR=15.6 | SDE=10.1 | 769 transits | Rp~1.40 Re | S=4594.33 Terre | ZH=0 | rocheuse=1
+Claude, verifie ce signal TESS (PROJECT UNKNOWN WORLD), non confirme : TIC 25134592 | P=0.6479 j | prof=63 ppm | SNR=10.6 | SDE=10.0 | 1162 transits | Rp~1.07 Re | S=7888.29 Terre | ZH=0 | rocheuse=1
+Claude, verifie ce signal TESS (PROJECT UNKNOWN WORLD), non confirme : TIC 25153007 | P=2.5006 j | prof=58 ppm | SNR=9.2 | SDE=10.6 | 296 transits | Rp~1.26 Re | S=3005.46 Terre | ZH=0 | rocheuse=1
+Claude, verifie ce signal TESS (PROJECT UNKNOWN WORLD), non confirme : TIC 25155654 | P=2.3915 j | prof=126 ppm | SNR=15.6 | SDE=18.4 | 380 transits | Rp~1.22 Re | S=724.33 Terre | ZH=0 | rocheuse=1
+Claude, verifie ce signal TESS (PROJECT UNKNOWN WORLD), non confirme : TIC 25155654 | P=2.3915 j | prof=110 ppm | SNR=13.7 | SDE=17.9 | 369 transits | Rp~1.15 Re | S=724.33 Terre | ZH=0 | rocheuse=1
+Claude, verifie ce signal TESS (PROJECT UNKNOWN WORLD), non confirme : TIC 29835001 | P=0.7652 j | prof=24 ppm | SNR=7.5 | SDE=10.3 | 957 transits | Rp~0.94 Re | S=20454.98 Terre | ZH=0 | rocheuse=1
+Claude, verifie ce signal TESS (PROJECT UNKNOWN WORLD), non confirme : TIC 29924856 | P=0.6889 j | prof=120 ppm | SNR=23.7 | SDE=31.6 | 1329 transits | Rp~1.46 Re | S=6972.58 Terre | ZH=0 | rocheuse=1
+Claude, verifie ce signal TESS (PROJECT UNKNOWN WORLD), non confirme : TIC 29924856 | P=0.6889 j | prof=66 ppm | SNR=10.8 | SDE=17.9 | 1323 transits | Rp~1.08 Re | S=6973.25 Terre | ZH=0 | rocheuse=1
