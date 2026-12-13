@@ -62,10 +62,10 @@ def variable(tic, star, lc):
             f"Catalogues verifies : VSX (rien a <2'), Gaia DR3 : {known or 'non classee'}\n")
     return (tic, P, amp * 1e3, float(pw[i]), float(fap), "; ".join(flags), known, conf), not flags
 
-def depth_at(t, f, mask):
-    return (1 - np.mean(f[mask])), np.std(f[mask]) / np.sqrt(max(mask.sum(), 1)) if mask.sum() > 1 else np.inf
+def depth_at(t, f, mask, base=1.0):
+    return (base - np.mean(f[mask])), np.std(f[mask]) / np.sqrt(max(mask.sum(), 1)) if mask.sum() > 1 else np.inf
 
-def analyse(tic, star, lc, it):
+def analyse(tic, star, lc, it, prev_P=None, raw=None):
     t, f = lc.time.value, lc.flux.value
     base = t.max() - t.min()
     pmax = min(40, base / 3)
@@ -79,13 +79,15 @@ def analyse(tic, star, lc, it):
     intr = np.abs(ph) < D / 2
     ep = np.round((t - t0) / P).astype(int)
     ntr = len(np.unique(ep[intr]))
-    d, ed = depth_at(t, f, intr)
-    noise = np.std(f[~intr]); snr = d / noise * np.sqrt(intr.sum())
-    do, eo = depth_at(t, f, intr & (ep % 2 == 1)); de, ee = depth_at(t, f, intr & (ep % 2 == 0))
-    oe = abs(do - de) / np.hypot(eo, ee)
     ph2 = ((t - t0) % P) - 0.5 * P  # phase 0.5
     sec = np.abs(ph2) < D / 2
-    sd, se = depth_at(t, f, sec); secs = sd / se if np.isfinite(se) else 0
+    far = (np.abs(ph) > 1.5 * D) & ~sec  # fond loin du transit et de la secondaire
+    f0 = np.median(f[far]) if far.sum() > 10 else 1.0
+    d, ed = depth_at(t, f, intr, f0)
+    noise = np.std(f[~intr]); snr = d / noise * np.sqrt(intr.sum())
+    do, eo = depth_at(t, f, intr & (ep % 2 == 1), f0); de, ee = depth_at(t, f, intr & (ep % 2 == 0), f0)
+    oe = abs(do - de) / np.hypot(eo, ee)
+    sd, se = depth_at(t, f, sec, f0); secs = sd / se if np.isfinite(se) else 0
     R, M, T = star["rad"] or np.nan, star["mass"] or np.nan, star["teff"]
     a = (G * M * P**2 / (4 * np.pi**2)) ** (1 / 3)
     dexp = P / np.pi * np.arcsin(min(1, R * 0.00465 / a))  # duree attendue b=0
@@ -99,6 +101,11 @@ def analyse(tic, star, lc, it):
     if ntr < 3: flags.append("<3 transits")
     if oe > 3: flags.append("pair/impair differents (binaire?)")
     if secs > 3: flags.append("eclipse secondaire (binaire?)")
+    if raw is not None:  # courbe NON aplatie repliee a P : si l'etoile varie bien plus fort que la "baisse", c'est un reste de variabilite
+        tr, fr = raw.time.value, raw.flux.value; k = np.floor(((tr - t0) / P % 1) * 40).astype(int)
+        pr = np.array([np.median(fr[k == j]) for j in range(40) if (k == j).sum() > 3])
+        if len(pr) > 20 and d > 0 and (np.percentile(pr, 97) - np.percentile(pr, 3)) > 3 * d: flags.append("l'etoile varie fortement a cette periode (pas un transit)")
+    if prev_P and any(abs(P / prev_P - k) < 0.01 for k in (0.5, 1, 2)): flags.append("meme periode que le signal precedent (reste du 1er)")
     if not (0.25 < ratio < 3): flags.append("duree incompatible avec l'etoile")
     if rp > 20: flags.append("trop grand pour une planete")
     if (star["contratio"] or 0) > 0.2: flags.append("contamination >20%")
@@ -150,12 +157,14 @@ def run(limit_s):
                     with open(os.path.join(os.path.dirname(DB), "ALERTES_pour_Claude.txt"), "a") as fh:
                         fh.write(f"Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC {tic} | P={vr[1]:.4f} j | amplitude={vr[2]:.1f} ppt | {vr[6]}\n")
             except Exception as e: print(tic, "variable: erreur", e, flush=True)
+            prev_P = None
             for it in (1, 2):  # 2 passes : masque le 1er signal puis cherche un 2e
-                row, intr, ok = analyse(tic, s, lc, it)
+                row, intr, ok = analyse(tic, s, lc, it, prev_P, rw)
                 c.execute("insert into signals(tic,iter,period,t0,dur_h,depth_ppm,snr,sde,ntransits,odd_even_sigma,secondary_sigma,dur_ratio,rp_re,insol_earth,hz,rocky,flags,confidence,hypothesis) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", row)
                 if not ok: break
                 alert(tic, s, row)
-                lc = lc[~intr]
+                P1, t01, D1 = row[2], row[3], row[4] / 24; prev_P = P1
+                tt = lc.time.value; lc = lc[~(np.abs(((tt - t01 + 0.5 * P1) % P1) - 0.5 * P1) < D1)]  # masque 2x la duree
             c.execute("update targets set status='done',nsectors=?,searched_at=datetime() where tic=?", (ns, tic))
         except Exception as e:
             c.execute("update targets set status='error',note=?,searched_at=datetime() where tic=?", (str(e)[:200], tic))
