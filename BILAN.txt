@@ -1,0 +1,2 @@
+Etoiles : {'done': 11, 'skip_geante_ou_chaude': 3, 'skip_pas_naine_M': 34, 'todo': 27922}
+Candidats a verifier (NON confirmes) :
