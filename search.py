@@ -71,23 +71,26 @@ def analyse(tic, star, lc, it, prev_P=None, raw=None):
     pmax = min(40, base / 3)
     periods = np.exp(np.linspace(np.log(0.5), np.log(pmax), 60000))
     bls = BoxLeastSquares(t, f)
-    res = bls.power(periods, [1 / 24, 2 / 24, 3 / 24, 4.5 / 24], objective="snr")
+    res = bls.power(periods, [0.5 / 24, 0.75 / 24, 1 / 24, 1.5 / 24, 2 / 24, 3 / 24, 4.5 / 24], objective="snr")
     p = res.power; i = np.argmax(p)
     sde = (p[i] - np.mean(p)) / np.std(p)
     P, t0, D = res.period[i], res.transit_time[i], res.duration[i]
-    ph = ((t - t0 + 0.5 * P) % P) - 0.5 * P
-    intr = np.abs(ph) < D / 2
-    ep = np.round((t - t0) / P).astype(int)
-    ntr = len(np.unique(ep[intr]))
-    ph2 = ((t - t0) % P) - 0.5 * P  # phase 0.5
-    sec = np.abs(ph2) < D / 2
-    far = (np.abs(ph) > 1.5 * D) & ~sec  # fond loin du transit et de la secondaire
-    f0 = np.median(f[far]) if far.sum() > 10 else 1.0
-    d, ed = depth_at(t, f, intr, f0)
-    noise = np.std(f[~intr]); snr = d / noise * np.sqrt(intr.sum())
-    do, eo = depth_at(t, f, intr & (ep % 2 == 1), f0); de, ee = depth_at(t, f, intr & (ep % 2 == 0), f0)
-    oe = abs(do - de) / np.hypot(eo, ee)
-    sd, se = depth_at(t, f, sec, f0); secs = sd / se if np.isfinite(se) else 0
+    for _ in range(2):  # si la "secondaire" a la meme profondeur que le transit, la vraie periode est P/2
+        ph = ((t - t0 + 0.5 * P) % P) - 0.5 * P
+        intr = np.abs(ph) < D / 2
+        ep = np.round((t - t0) / P).astype(int)
+        ntr = len(np.unique(ep[intr]))
+        ph2 = ((t - t0) % P) - 0.5 * P  # phase 0.5
+        sec = np.abs(ph2) < D / 2
+        far = (np.abs(ph) > 1.5 * D) & ~sec  # fond loin du transit et de la secondaire
+        f0 = np.median(f[far]) if far.sum() > 10 else 1.0
+        d, ed = depth_at(t, f, intr, f0)
+        noise = np.std(f[~intr]); snr = d / noise * np.sqrt(intr.sum())
+        do, eo = depth_at(t, f, intr & (ep % 2 == 1), f0); de, ee = depth_at(t, f, intr & (ep % 2 == 0), f0)
+        oe = abs(do - de) / np.hypot(eo, ee)
+        sd, se = depth_at(t, f, sec, f0); secs = sd / se if np.isfinite(se) else 0
+        if secs > 3 and abs(sd - d) < 3 * np.hypot(se, ed): P /= 2; continue
+        break
     R, M, T = star["rad"] or np.nan, star["mass"] or np.nan, star["teff"]
     a = (G * M * P**2 / (4 * np.pi**2)) ** (1 / 3)
     dexp = P / np.pi * np.arcsin(min(1, R * 0.00465 / a))  # duree attendue b=0
@@ -106,7 +109,14 @@ def analyse(tic, star, lc, it, prev_P=None, raw=None):
         pr = np.array([np.median(fr[k == j]) for j in range(40) if (k == j).sum() > 3])
         if len(pr) > 20 and d > 0 and (np.percentile(pr, 97) - np.percentile(pr, 3)) > 3 * d: flags.append("l'etoile varie fortement a cette periode (pas un transit)")
     if prev_P and any(abs(P / prev_P - k) < 0.01 for k in (0.5, 1, 2)): flags.append("meme periode que le signal precedent (reste du 1er)")
-    if not (0.25 < ratio < 3): flags.append("duree incompatible avec l'etoile")
+    if not (0.25 < ratio < 1.3): flags.append("duree incompatible avec l'etoile")  # dexp = duree MAX (b=0) : plus long = pas une planete
+    if secs < -3: flags.append("eclaircissement a la phase 0.5 (modulation, pas un transit)")
+    # ondulation reguliere ? une sinusoide (P et P/2) explique-t-elle aussi bien la courbe que le transit en creneau ?
+    phs = 2 * np.pi * ((t - t0) / P % 1)
+    X = np.vstack([np.ones_like(t), np.sin(phs), np.cos(phs), np.sin(2 * phs), np.cos(2 * phs)]).T
+    rs = f - X @ np.linalg.lstsq(X, f, rcond=None)[0]
+    rb = f - np.where(intr, f0 - d, f0)
+    if np.sum(rs**2) <= np.sum(rb**2): flags.append("une ondulation reguliere explique aussi bien le signal (variabilite)")
     if rp > 20: flags.append("trop grand pour une planete")
     if (star["contratio"] or 0) > 0.2: flags.append("contamination >20%")
     if any(abs(P - k * 13.7) < 0.1 for k in (0.5, 1, 2)): flags.append("alias orbite TESS")
