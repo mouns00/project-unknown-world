@@ -37,16 +37,19 @@ def variable(tic, star, lc):
     flags = []
     if fap > 1e-10 or pw[i] < 0.1: flags.append("signal faible")
     if amp < 10 * noise or amp < 1e-3: flags.append("amplitude trop faible")
-    if any(abs(P - k * 13.7) < 0.3 for k in (0.5, 1)) or any(abs(P - k) < 0.02 for k in (0.5, 1, 2)): flags.append("alias TESS/jour")
+    if any(abs(P - k * 13.7) < 0.3 for k in (0.5, 1)): flags.append("alias orbite TESS")  # pas d'alias jour/nuit dans l'espace
     if (star["contratio"] or 0) > 0.2: flags.append("contamination >20%")
     known = ""
     if not flags:
-        from astroquery.vizier import Vizier
         import astropy.units as u; from astropy.coordinates import SkyCoord
+        from astroquery.vizier import Vizier
+        for srv in ("vizier.cds.unistra.fr", "vizier.cfa.harvard.edu"):  # miroir de secours si le CDS repond mal
+            try: Vizier(row_limit=1, vizier_server=srv).query_region(SkyCoord(0, 0, unit="deg"), radius=1 * u.arcsec, catalog="B/vsx/vsx"); break
+            except Exception: continue
         co = SkyCoord(star["ra"], star["dec"], unit="deg")
-        v = Vizier(columns=["Name", "Type", "Period"]).query_region(co, radius=2 * u.arcmin, catalog="B/vsx/vsx")
+        v = Vizier(columns=["Name", "Type", "Period"], vizier_server=srv).query_region(co, radius=2 * u.arcmin, catalog="B/vsx/vsx")
         if len(v): flags.append("variable connue a <2' (VSX): " + ", ".join(map(str, v[0]["Name"][:3])))
-        g = Vizier().query_region(co, radius=20 * u.arcsec, catalog="I/358/vclassre")
+        g = Vizier(vizier_server=srv).query_region(co, radius=20 * u.arcsec, catalog="I/358/vclassre")
         if len(g): known = "deja classee par Gaia DR3 (pas dans VSX)"
     conf = "rejete" if flags else "nouvelle variable a verifier (non confirmee)"
     if not flags:  # dossier pret a copier dans le formulaire VSX (envoi manuel par Mouns apres verif de Claude)
@@ -60,7 +63,7 @@ def variable(tic, star, lc):
             f"Magnitudes (bande TESS) : max {tm - dm / 2:.3f} / min {tm + dm / 2:.3f} (amplitude {dm:.3f} mag)\n"
             f"Decouvreur : Mounir Ouali\nDonnees : TESS SPOC / TESS-SPOC (MAST), analyse Lomb-Scargle\n"
             f"Catalogues verifies : VSX (rien a <2'), Gaia DR3 : {known or 'non classee'}\n")
-    return (tic, P, amp * 1e3, float(pw[i]), float(fap), "; ".join(flags), known, conf), not flags
+    return (tic, float(P), float(amp) * 1e3, float(pw[i]), float(fap), "; ".join(flags), known, conf), not flags
 
 def depth_at(t, f, mask, base=1.0):
     return (base - np.mean(f[mask])), np.std(f[mask]) / np.sqrt(max(mask.sum(), 1)) if mask.sum() > 1 else np.inf

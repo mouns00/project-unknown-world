@@ -22,4 +22,6 @@ jobs:
       - name: Alerte (email GitHub) si nouveau candidat
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          git diff HEAD~1 --name-only | grep -q ALERTES && gh issue create -t "PUW : signal a verifier" -b "$(git diff HEAD~1 -- ALERTES_pour_Claude.txt | grep '^+[^+]' | cut -c2-)" || true
+          new="$(git diff HEAD~1 -- ALERTES_pour_Claude.txt | grep '^+[^+]' | cut -c2-)"
+          pl="$(echo "$new" | grep -v 'ETOILE VARIABLE' | grep .)" && gh issue create -t "PUW : signal a verifier" -b "$pl" || true
+          va="$(echo "$new" | grep 'ETOILE VARIABLE')" && gh issue create -t "PUW : variable a verifier" -b "$va" || true
