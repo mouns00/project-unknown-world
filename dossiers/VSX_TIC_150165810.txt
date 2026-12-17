@@ -1,0 +1,10 @@
+DOSSIER VSX (a verifier par Claude avant envoi)
+Nom : TIC 150165810
+RA/Dec (J2000, deg) : 93.238771 -60.186497
+Type : a classer (EA/EW/ROT/DSCT... selon la forme)
+Periode : 0.702369 j
+Epoque (min, BJD) : 2458325.2231
+Magnitudes (bande TESS) : max 11.932 / min 11.940 (amplitude 0.009 mag)
+Decouvreur : Mounir Ouali
+Donnees : TESS SPOC / TESS-SPOC (MAST), analyse Lomb-Scargle
+Catalogues verifies : VSX (rien a <2'), Gaia DR3 : non classee
