@@ -1,4 +1,4 @@
-Etoiles : {'done': 1764, 'error': 2332, 'skip_geante_ou_chaude': 1334, 'skip_pas_naine_M': 34, 'todo': 22506}
+Etoiles : {'done': 1891, 'error': 2336, 'skip_geante_ou_chaude': 1367, 'skip_pas_naine_M': 34, 'todo': 22342}
 Candidats a verifier (NON confirmes) :
 (25134592, 0.9718033929052934, b'0\x07\xcc\xa34\x1d[@', b'q\xccC\xccE:/@', b'\xfd\xe5\x95\xf7\xf4a\xf6?', 4594.329982698651, 0)
 (25134592, 0.6478999322508305, b'\x05\xd8\x8fn\xbdoO@', b'\xc943\x88\xfb=%@', b'Y7\xdb\x89\xb4\n\xf1?', 7888.289121781107, 0)
@@ -15,7 +15,9 @@ Candidats a verifier (NON confirmes) :
 (38516338, 0.5704144651795462, b'\x10:\x9a\x0e1\xedQ@', b'\x15\xbb\xbaq=c3@', b'\xa2\xc0\x8f\xba\xe6\x92\xeb?', 4002.946174737909, 0)
 (38634217, 0.5740504434373894, b' m9\xfe\xeb\xdc,@', b'\x044N\xfah\xbe/@', b'\x8cbmfg4\xf0?', 45208.9692954532, 0)
 (38760712, 0.5168191211577471, b'\x95U\x8b\xf8\xd6\x8aK@', b'\x03Q\x18\xb2\xf3\x040@', b'V\x10n-\xfe\x04\xf4?', 16627.12374704088, 0)
-Etoiles variables analysees : 1652
+(167697604, 3.448609508784502, b'_\xe3k\\,A\x93@', b'\xca\xd9\xd5\xb1\x0e\x9dP@', b'\x83\x13N\xfa\xc1,\x13@', 926.3649927194894, 0)
+(167722708, 35.298608487312386, b'`l<2\xbc\xa7\x99@', b'\x00\xc1N\x9d*GA@', b'z\x18M~\xf54\x12@', 20.993188522023242, 0)
+Etoiles variables analysees : 1779
 Nouvelles variables a verifier (NON confirmees) :
 (38954454, 11.29808970087809, 2.1520256996154785, '')
 (38954456, 0.33878452364848904, 3.6575794219970703, '')
@@ -44,3 +46,6 @@ Nouvelles variables a verifier (NON confirmees) :
 (167602025, 2.5226158757598305, 17.106294631958008, '')
 (167692257, 0.9900492234319616, 11.137008666992188, '')
 (167695122, 2.555535869111033, 2.6433467864990234, '')
+(167793536, 5.567656472573383, 1.7620325088500977, '')
+(167796747, 2.4620066575495803, 49.637556076049805, '')
+(167814656, 9.590488607336939, 4.118859767913818, 'deja classee par Gaia DR3 (pas dans VSX)')
