@@ -85,3 +85,8 @@ Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 19
 Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 198390747 | P=7.9925 j | amplitude=3.2 ppt | 
 Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 198394082 | P=7.4076 j | amplitude=6.8 ppt | 
 Claude, verifie ce signal TESS (PROJECT UNKNOWN WORLD), non confirme : TIC 198412174 | P=1.3902 j | prof=326 ppm | SNR=10.7 | SDE=12.9 | 639 transits | Rp~1.13 Re | S=138.32 Terre | ZH=0 | rocheuse=1
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 198456524 | P=6.0154 j | amplitude=8.3 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 199524888 | P=5.1932 j | amplitude=16.8 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 199550064 | P=2.6395 j | amplitude=1.8 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 199573123 | P=0.9165 j | amplitude=9.5 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 199573279 | P=7.2266 j | amplitude=2.2 ppt | 
