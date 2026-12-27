@@ -146,3 +146,6 @@ Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 21
 Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 219884723 | P=1.0485 j | amplitude=4.9 ppt | 
 Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 219884807 | P=0.0700 j | amplitude=2.7 ppt | 
 Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 219895795 | P=2.0571 j | amplitude=1.1 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 220391763 | P=0.6003 j | amplitude=1.8 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 220394730 | P=12.3525 j | amplitude=1.4 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 220397947 | P=1.7759 j | amplitude=2.5 ppt | 
