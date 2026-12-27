@@ -3,6 +3,7 @@ Reprend la ou il s'est arrete (statut dans research.db). Aucune donnee inventee 
 tout vient des courbes TESS SPOC / TESS-SPOC telechargees depuis MAST."""
 import sqlite3, sys, time, warnings, traceback, numpy as np, lightkurve as lk
 from astropy.timeseries import BoxLeastSquares
+from origine import origine
 warnings.filterwarnings("ignore")
 import os; DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "research.db")
 RSUN_RE, G = 109.1, 2.959e-4  # G en AU^3/(Msun j^2)
@@ -130,11 +131,11 @@ def analyse(tic, star, lc, it, prev_P=None, raw=None):
     row = (tic, it, P, t0, D * 24, d * 1e6, snr, sde, ntr, oe, secs, ratio, rp, S, hz, rocky, "; ".join(flags), conf, hyp)
     return row, intr, not flags
 
-def alert(tic, s, row):
+def alert(tic, s, row, note=""):
     """Seul moment ou on sollicite Claude : un signal passe TOUS les tests."""
     import subprocess, os
     msg = (f"TIC {tic} | P={row[2]:.4f} j | prof={float(row[5]):.0f} ppm | SNR={float(row[6]):.1f} | SDE={row[7]:.1f} | "
-           f"{row[8]} transits | Rp~{float(row[12]):.2f} Re | S={row[13]:.2f} Terre | ZH={row[14]} | rocheuse={row[15]}")
+           f"{row[8]} transits | Rp~{float(row[12]):.2f} Re | S={row[13]:.2f} Terre | ZH={row[14]} | rocheuse={row[15]} | {note}")
     with open(os.path.join(os.path.dirname(DB), "ALERTES_pour_Claude.txt"), "a") as f:
         f.write(f"Claude, verifie ce signal TESS (PROJECT UNKNOWN WORLD), non confirme : {msg}\n")
     try: subprocess.run(["termux-notification", "-t", "PUW : signal a verifier", "-c", msg], timeout=10)
@@ -173,9 +174,11 @@ def run(limit_s):
             prev_P = None
             for it in (1, 2):  # 2 passes : masque le 1er signal puis cherche un 2e
                 row, intr, ok = analyse(tic, s, lc, it, prev_P, rw)
+                rejet, note = origine(tic, s, row[2], row[3], row[4] / 24) if ok else ("", "")
+                if rejet: row = row[:16] + (rejet, "rejete", "Signal provenant d'une etoile voisine")
                 c.execute("insert into signals(tic,iter,period,t0,dur_h,depth_ppm,snr,sde,ntransits,odd_even_sigma,secondary_sigma,dur_ratio,rp_re,insol_earth,hz,rocky,flags,confidence,hypothesis) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", row)
                 if not ok: break
-                alert(tic, s, row)
+                if not rejet: alert(tic, s, row, note)  # signal voisin : pas d'alerte, mais on le masque et on cherche le 2e
                 P1, t01, D1 = row[2], row[3], row[4] / 24; prev_P = P1
                 tt = lc.time.value; lc = lc[~(np.abs(((tt - t01 + 0.5 * P1) % P1) - 0.5 * P1) < D1)]  # masque 2x la duree
             c.execute("update targets set status='done',nsectors=?,searched_at=datetime() where tic=?", (ns, tic))
