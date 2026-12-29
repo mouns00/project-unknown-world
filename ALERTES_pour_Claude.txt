@@ -185,3 +185,13 @@ Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 22
 Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229581948 | P=3.8253 j | amplitude=6.9 ppt | 
 Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229594479 | P=0.9686 j | amplitude=71.3 ppt | 
 Claude, verifie ce signal TESS (PROJECT UNKNOWN WORLD), non confirme : TIC 229597404 | P=6.3724 j | prof=11784 ppm | SNR=118.7 | SDE=47.4 | 107 transits | Rp~9.77 Re | S=57.87 Terre | ZH=0 | rocheuse=0 | origine compatible avec la cible
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229605761 | P=3.3410 j | amplitude=6.6 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229608606 | P=0.1280 j | amplitude=12.2 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229608720 | P=7.1703 j | amplitude=2.2 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229608810 | P=7.2068 j | amplitude=3.0 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229610288 | P=1.0540 j | amplitude=7.5 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229614158 | P=0.8607 j | amplitude=10.4 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229615354 | P=10.8128 j | amplitude=2.3 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229616513 | P=9.2717 j | amplitude=3.4 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229640204 | P=3.7236 j | amplitude=5.1 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229647826 | P=0.8382 j | amplitude=4.3 ppt | 
