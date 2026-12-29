@@ -178,3 +178,10 @@ Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 22
 Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229473261 | P=11.7499 j | amplitude=1.4 ppt | 
 Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229476285 | P=0.5482 j | amplitude=10.6 ppt | 
 Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229481183 | P=4.3671 j | amplitude=3.0 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229494598 | P=0.3247 j | amplitude=4.9 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229497278 | P=12.2139 j | amplitude=2.1 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229501295 | P=9.3784 j | amplitude=4.7 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229580390 | P=1.9333 j | amplitude=1.5 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229581948 | P=3.8253 j | amplitude=6.9 ppt | 
+Claude, verifie cette ETOILE VARIABLE peut-etre nouvelle (pas dans VSX) : TIC 229594479 | P=0.9686 j | amplitude=71.3 ppt | 
+Claude, verifie ce signal TESS (PROJECT UNKNOWN WORLD), non confirme : TIC 229597404 | P=6.3724 j | prof=11784 ppm | SNR=118.7 | SDE=47.4 | 107 transits | Rp~9.77 Re | S=57.87 Terre | ZH=0 | rocheuse=0 | origine compatible avec la cible
